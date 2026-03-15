@@ -1,0 +1,10 @@
+header:
+  version: 14
+  includes:
+    - kas.yml
+
+# target: issam-image-prod
+
+local_conf_header:
+  prod: |
+    EXTRA_IMAGE_FEATURES = ""

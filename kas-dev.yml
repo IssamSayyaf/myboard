@@ -1,0 +1,10 @@
+header:
+  version: 14
+  includes:
+    - kas.yml
+
+# target: issam-image-dev
+target: issam-image
+local_conf_header:
+  dev: |
+    EXTRA_IMAGE_FEATURES = "debug-tweaks tools-debug"

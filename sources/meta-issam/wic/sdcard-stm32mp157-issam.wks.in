@@ -1,0 +1,36 @@
+# short-description: Create SD card image for STM32MP1 bringup
+# long-description: Simplified single-rootfs layout for board bringup.
+# No A/B, no pstore, no encrypted data partition.
+# Switch to the full A/B WKS once bringup is validated.
+#
+#  - -------- ------------- ------ ------------ -------- --------- ------
+# | | TFA(2) | Metadata(2) | FIP  | U-BOOT ENV | bootfs | rootfs  | data |
+#  - -------- ------------- ------ ------------ -------- --------- ------
+#
+# Warning: first stage boot partitions (fsbl, metadata, fip) MUST be
+# GPT partitions to be detected by STM32MP1 ROM code.
+
+# FSBL partitions — TF-A BL2 (two copies, ROM tries both)
+part fsbl1 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fsbl1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp157f-dk2-optee-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K --align 17
+part fsbl2 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fsbl2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp157f-dk2-optee-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+
+# Metadata partitions — TF-A firmware update metadata (two copies)
+part metadata1 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=metadata1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+part metadata2 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=metadata2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+
+# FIP partition — OP-TEE (BL32) + U-Boot (BL33) + DTB
+part fip-a --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fip-a --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp157f-dk2-optee-sdcard.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 4fd84c93-54ef-463f-a7ef-ae25ff887087
+
+# U-Boot environment — persistent env storage
+part u-boot-env --source empty --part-name=u-boot-env --ondisk mmcblk --part-type 0x8301 --fixed-size 512K
+
+# Boot partition — kernel + device tree + extlinux.conf
+part bootfs --source rawcopy --sourceparams="file=st-image-bootfs-${DISTRO}-${MACHINE}.bootfs.ext4" --ondisk mmcblk --fstype=ext4 --label bootfs --active --fixed-size 64M
+
+# Root filesystem
+part rootfs --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs --fixed-size 1024M --uuid e91c4e10-16e6-4c0e-bd0e-77becf4a3582
+
+# Data partition — persistent user data (unencrypted for bringup)
+part data --source empty --ondisk mmcblk --fstype=ext4 --part-name=data --label data --fixed-size 256M --uuid d4a7c3e1-9f2b-4e8d-a6c5-1234567890ab
+
+bootloader --ptable gpt

@@ -1,0 +1,57 @@
+header:
+  version: 14
+
+machine: stm32mp157f-issam
+distro: issam-distro
+
+repos:
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    path: sources/bitbake
+    refspec: "2.8"
+    layers:
+      '': excluded
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    path: sources/openembedded-core
+    refspec: scarthgap
+    layers:
+      meta:
+
+  meta-openembedded:
+    url: https://github.com/openembedded/meta-openembedded.git
+    path: sources/meta-openembedded
+    refspec: scarthgap
+    layers:
+      meta-oe:
+      meta-python:
+
+  meta-st-stm32mp:
+    url: https://github.com/STMicroelectronics/meta-st-stm32mp.git
+    path: sources/meta-st-stm32mp
+    refspec: openstlinux-6.6-yocto-scarthgap-mpu-v24.12.05
+
+  meta-swupdate:
+    url: https://github.com/sbabic/meta-swupdate.git
+    path: sources/meta-swupdate
+    refspec: scarthgap
+
+  meta-issam:
+    path: sources/meta-issam
+
+local_conf_header:
+  base: |
+    PACKAGE_CLASSES = "package_rpm"
+    SDKMACHINE = "x86_64"
+    LICENSE_FLAGS_ACCEPTED = "commercial"
+    ACCEPT_EULA_stm32mp157f-issam = "1"
+    BB_NUMBER_THREADS ?= "8"
+    PARALLEL_MAKE ?= "-j 8"
+    DL_DIR = "${TOPDIR}/../yocto_data/downloads"
+    SSTATE_DIR = "${TOPDIR}/../yocto_data/sstate-cache"
+    BB_ENV_PASSTHROUGH_ADDITIONS:append = " EDITOR GIT_EDITOR TERM"
+  compliance: |
+    INHERIT += "create-spdx"
+    INHERIT += "buildhistory"
+    BUILDHISTORY_COMMIT = "1"
